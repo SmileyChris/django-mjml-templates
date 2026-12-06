@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.2 (2026-12-07)
 
 - Fix: with links off, clicking a link in the preview's HTML did not do nothing: it loaded the
   host page inside the frame (a srcdoc frame resolves `href="#"` against the host page). A
