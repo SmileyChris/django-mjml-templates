@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Fix: with links off, clicking a link in the preview's HTML did not do nothing: it loaded the
+  host page inside the frame (a srcdoc frame resolves `href="#"` against the host page). A
+  disarmed link now has no `href`; where it points is in `data-mp-href` and its `title`, and it
+  still looks like a link.
+
 ## 1.3.1 (2026-10-19)
 
 - The backend adds the packaged templates as a last template directory, so a project's own

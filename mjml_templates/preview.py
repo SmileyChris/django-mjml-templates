@@ -33,6 +33,20 @@ _BLOCK_END = re.compile(r"</(?:div|p|td|th|table|h\d)>|<br\s*/?>")
 _ANCHOR_HREF = re.compile(r'(<a\b[^>]*?)\shref="([^"]*)"')
 _NEW_TAB = ' target="_blank" rel="noopener"'
 
+# Keeps a link that has lost its href looking like one. :where() gives it no weight, so the email's
+# own a { ... } rules and inline styles still win, as they do over a browser's.
+_DISARMED_LOOK = "<style>:where(a[data-mp-href]) { color: LinkText; text-decoration: underline; cursor: help; }</style>"
+
+
+def _disarm(rendered: str) -> str:
+    """Every link's href taken off, kept in ``data-mp-href`` and a ``title`` to hover. Not ``href="#"``:
+    a srcdoc frame resolves even that against the host page, so a click would load it in the frame."""
+    shown = _ANCHOR_HREF.sub(r'\1 data-mp-href="\2" title="\2"', rendered)
+    if "<head>" in shown:
+        return shown.replace("<head>", "<head>" + _DISARMED_LOOK, 1)
+    return _DISARMED_LOOK + shown
+
+
 Tab = Literal["inbox", "html", "text"]
 InboxRow = tuple[str, str, str, str]  # sender, subject, snippet, when
 
@@ -162,7 +176,7 @@ def preview_fragment(
         text = mark_safe(linked.replace("<a ", f"<a{_NEW_TAB} "))
         sandbox = "allow-popups allow-popups-to-escape-sandbox"
     else:
-        shown = _ANCHOR_HREF.sub(r'\1 href="#" title="\2"', rendered)
+        shown = _disarm(rendered)
         text, sandbox = escape(plain), ""
     has = {"inbox": bool(inbox), "html": bool(rendered.strip()), "text": bool(plain.strip())}
     available = [t for t in ("inbox", "html", "text") if has[t]]

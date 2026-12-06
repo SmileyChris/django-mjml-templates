@@ -151,7 +151,11 @@ def _pre(body) -> str:
 
 def test_links_are_off_by_default_but_still_show_where_they_point():
     body = _render(_message(**LINKED))
-    assert "href=&quot;#&quot; title=&quot;https://x.test/go&quot;" in body
+    assert "data-mp-href=&quot;https://x.test/go&quot; title=&quot;https://x.test/go&quot;" in body
+    # No href at all: a frame's srcdoc resolves even "#" against the host page, so a click would
+    # load that page in the frame.
+    srcdoc = body.split("srcdoc=", 1)[1].split("></iframe>", 1)[0]
+    assert " href=" not in srcdoc and ":where(a[data-mp-href])" in srcdoc
     assert 'href="https://x.test/go"' not in body and "&lt;base" not in body
     assert 'sandbox=""' in body and "<a " not in _pre(body)
 
